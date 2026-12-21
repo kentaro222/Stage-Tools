@@ -1091,6 +1091,7 @@ function toMillimeters(shaku){
   const panel=document.getElementById('tab-baton');
   const canvas=document.getElementById('plot');
   let points=[];
+  let displayDuration=0;
   function drawPlot(){
     const width=canvas.clientWidth, height=canvas.clientHeight;
     if(!width || !points.length) return;
@@ -1112,9 +1113,10 @@ function toMillimeters(shaku){
     ctx.beginPath();
     for(let i=0;i<=4;i++){
       const t=duration*i/4;
+      const tick=displayDuration*i/4;
       ctx.moveTo(x(t),y(0));ctx.lineTo(x(t),y(peak));
       ctx.textAlign='center';
-      if(width>340 || i%2===0)ctx.fillText(fmt(t,1)+(i===4?' 秒':''),x(t),height-9);
+      if(width>340 || i%2===0)ctx.fillText(fmt(tick,1)+(i===4?' 秒':''),x(t),height-9);
       const v=peak*i/4;
       ctx.moveTo(x(0),y(v));ctx.lineTo(x(duration),y(v));
       ctx.textAlign='right';
@@ -1171,6 +1173,8 @@ function toMillimeters(shaku){
     document.getElementById('profile').hidden=!showProfile;
     panel.querySelector('#bt_results details').hidden=!valid;
     if(!showProfile){ points=[];return; }
+    // Keep the curve proportional to the motion and label the axis in displayed time.
+    displayDuration=Number(inverse?panel.dataset.actualTime:resultTotal.textContent);
     const v=val('bt_baseSpeed'), acc=val('bt_acc'), dec=val('bt_dec');
     const distance=getDistance();
     let cruiseEnd=distance/v+(acc-dec)/2;

@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#121212">
-<title>Stage Tools v5.3</title>
+<meta name="theme-color" content="#191c21">
+<title>Stage Tools</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -13,122 +13,169 @@
 
 <style>
 :root{
-  --bg:#121212;--surface:#1e1e1e;--surface2:#2a2a2a;--text:#e0e0e0;--muted:#9aa0a6;
-  --border:#333;--accent:#007bff;--accent2:#0056b3;--ok:#81c784;--okbg:#1b3320;
-  --err:#e57373;--errbg:#3b1c1c;--warn:#ffd54f;--warnbg:#332b00;--calc-op:#e65100;--calc-clear:#c62828;
+  color-scheme:dark;
+  --bg:#0e1013;--panel:#191c21;--field:#101216;--line:#343940;
+  --text:#f4f5f7;--muted:#abb2bf;--accent:#ffc04b;--soft:#342b1c;
+  --green:#65dfb2;--red:#ff978e;--rail:#24282e;
 }
-@media(prefers-color-scheme:light){
-  :root{--bg:#f4f4f9;--surface:#fff;--surface2:#f5f5f5;--text:#333;--muted:#666;--border:#ddd;
-  --ok:#155724;--okbg:#d4edda;--err:#721c24;--errbg:#f8d7da;--warn:#7a5b00;--warnbg:#fff7d6;
-  --calc-op:#ff9800;--calc-clear:#f44336;}
+:root.light{
+  color-scheme:light;
+  --bg:#eef1f4;--panel:#fff;--field:#f6f8fa;--line:#cdd4dc;--text:#181f27;
+  --muted:#515e6f;--accent:#985000;--soft:#fff2d9;--green:#007453;--red:#b42023;--rail:#e7ebef;
 }
 *{box-sizing:border-box}
-body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:78px 20px 92px;line-height:1.55}
-.container{max-width:760px;margin:0 auto}
-.app-header{position:fixed;z-index:20;inset:0 0 auto;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
-.header-inner{max-width:760px;height:62px;margin:auto;padding:0 16px;display:flex;align-items:center;gap:12px}
-.brand{font-size:1.15rem;font-weight:850;letter-spacing:.02em}.version{font-size:.7rem;color:var(--muted);font-weight:700}
-.tabs{position:fixed;z-index:20;inset:auto 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0;padding:8px max(8px,calc((100vw - 760px)/2));background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--border)}
-.tab-btn,.subtle-btn{background:var(--surface);color:var(--text);border:1px solid var(--border);padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:600}
-.tabs .tab-btn{min-width:0;padding:9px 4px;font-size:.78rem;white-space:nowrap}
-.tab-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-.tab-panel{display:none;background:var(--surface);padding:24px;border:1px solid var(--border);border-radius:12px}
-.tab-panel.active{display:block}
-h1{font-size:1.45rem;margin:0 0 14px;padding-bottom:8px;border-bottom:2px solid var(--border)}
-h2{font-size:1.05rem;margin:22px 0 8px}
-label{display:block;font-weight:600;font-size:.9rem;margin:10px 0 4px}
-input[type=number],select{width:100%;padding:10px;border:1px solid var(--border);border-radius:6px;background:var(--surface2);color:var(--text);font-size:16px}
-input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(0,123,255,.35)}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.input-group{display:flex;align-items:center;gap:8px}
-.unit{white-space:nowrap;color:var(--muted);font-size:.85rem}
-.hint,.muted{color:var(--muted);font-size:.82rem}
-.result-box,.card{margin-top:14px;padding:14px;border:1px solid var(--border);border-radius:8px;background:var(--surface2)}
-.status{padding:10px 12px;border-radius:8px;margin:12px 0;font-weight:700}
-.status.ok{background:var(--okbg);color:var(--ok)}
-.status.err{background:var(--errbg);color:var(--err)}
-.status.warn{background:var(--warnbg);color:var(--warn)}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.action-btn{background:var(--accent);color:white;border:0;padding:10px 12px;border-radius:7px;cursor:pointer;font-weight:700}
-.action-btn:hover{background:var(--accent2)}
-.mode-picker{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 18px}
-.mode-btn{padding:12px 8px;border-radius:9px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-weight:800;cursor:pointer}
-.mode-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
-.section-label{margin:20px 0 8px;color:var(--muted);font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
-.detail-box{margin-top:14px;border:1px solid var(--border);border-radius:9px;background:var(--surface2)}
-.detail-box>summary{cursor:pointer;padding:12px 14px;font-weight:750}.detail-content{padding:0 14px 14px}
-.primary-result{text-align:center;padding:20px 12px}.primary-result .result-label{color:var(--muted);font-size:.85rem;font-weight:700}.primary-result .big-result{font-size:2.35rem}
-.restore-toast{position:fixed;z-index:30;top:70px;left:50%;transform:translateX(-50%);width:min(92vw,520px);display:none;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--border);box-shadow:0 8px 30px #0006}
-.restore-toast.show{display:flex}.restore-toast span{flex:1;font-size:.85rem}
-.quick-links{display:grid;gap:12px}.quick-link{padding:18px;text-align:left;border:1px solid var(--border);border-radius:12px;background:var(--surface2);color:var(--text);font-size:1rem;font-weight:800;cursor:pointer}
-.reset-btn{margin-top:14px;background:transparent;color:var(--muted);border:1px solid var(--border);padding:8px 12px;border-radius:7px;cursor:pointer}
-.switch-row{display:flex;gap:10px;align-items:center;margin:18px 0 8px}
-.switch-row input{width:20px;height:20px}
-.advanced{display:none;border-top:1px solid var(--border);margin-top:10px;padding-top:4px}
-.advanced.active{display:block}
-.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
-.result-grid div:nth-child(odd){color:var(--muted)}
-.big-result{font-size:1.7rem;font-weight:800;color:var(--accent)}
-.mq-destination-title{font-size:1.15rem;font-weight:800;color:var(--accent);padding-bottom:8px;border-bottom:1px solid var(--border)}
-.calc-wrapper{max-width:340px;margin:0 auto;background:var(--surface2);padding:18px;border-radius:12px;border:1px solid var(--border)}
-.calc-display{background:#111;color:#fff;text-align:right;padding:15px;font-size:2rem;border-radius:8px;margin-bottom:8px;overflow-x:auto;white-space:nowrap}
-.calc-sub{min-height:22px;text-align:right;color:var(--muted);font-size:.85rem;margin-bottom:12px}
-.calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
-.calc-btn{padding:14px 0;font-size:1.1rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
-.calc-btn.op{background:var(--calc-op);color:#fff;border-color:var(--calc-op)}
-.calc-btn.eq{background:var(--accent);color:#fff;border-color:var(--accent)}
-.calc-btn.clear{background:var(--calc-clear);color:#fff;border-color:var(--calc-clear)}
-.calc-btn.convert{font-size:.95rem;font-weight:800}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 system-ui,"Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit;min-width:0}
+button,summary,select,input[type=checkbox]{cursor:pointer;touch-action:manipulation}
+button{border:0;border-radius:9px;background:transparent;font-weight:600;min-height:42px;padding:0 12px}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+svg{width:21px;height:21px;flex:none;vertical-align:middle}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.header-inner,.container{width:min(1056px,94%);margin:auto}
+.header-inner,.brand,.tabs,.tab-btn,.switch-row,.toolbar,.title,.readout,.plot-title,.controls,.wakelock-btn{display:flex;align-items:center;gap:10px}
+.header-inner{min-height:74px;justify-content:space-between}
+.brand{font-size:21px;font-weight:780;letter-spacing:-.7px;white-space:nowrap}
+.brand svg{width:34px;height:34px;color:#ffc04b}
+.tabs{gap:4px}
+.tab-btn,.controls button,.reset-btn,.subtle-btn,#swap{color:var(--muted)}
+.tab-btn.active,.controls .active,.switch-row:has(:checked){color:var(--accent);background:var(--soft)}
+.controls{gap:4px}
+.controls button,#swap{border:1px solid var(--line);padding:0 10px}
+.wakelock-btn{display:none;font-size:12px}
+#wl-icon{display:none}
+.container{padding:32px 0 70px}
+.tab-panel,.advanced{display:none}
+.tab-panel.active,.advanced.active{display:block}
+.tab-panel:not(#tab-baton){max-width:620px;margin:auto;padding:26px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+h1,h2{margin:0;font-size:24px;letter-spacing:.02em}
+h2{font-size:16px;margin:20px 0 8px}
+.title,.toolbar,.plot-title,.readout{justify-content:space-between}
+.title{margin-bottom:19px}
+.reset-btn{font-size:13px;display:flex;align-items:center;gap:6px;margin:12px auto 0}
+.title .reset-btn{margin:0}
+.layout{display:grid;grid-template-columns:1.06fr 1fr;gap:22px;align-items:start}
+.sheet,.primary-result{padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--panel);min-width:0}
+.primary-result{position:sticky;top:16px}
+.mode-picker,.row,.actions,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.mode-picker{gap:4px;padding:4px;background:var(--field);border-radius:12px}
+.mode-btn{color:var(--muted);height:45px;font-size:15px}
+.mode-btn.active,.action-btn,.eq{background:#ffc04b;color:#201707}
+.toolbar{margin:20px 0 3px;font-size:15px;font-weight:700}
+.toolbar select{width:auto;font-size:13px;color:var(--accent);padding:4px 8px;min-height:36px;background:var(--soft);border:0}
+label,.hint,.muted,.unit,.calc-sub,.result-label,.plot-title,.detail-box{color:var(--muted);font-size:13px}
+label{display:block;margin:12px 0 6px;font-weight:550}
+.input-group,select{background:var(--field);border:1px solid var(--line);border-radius:9px;display:flex;align-items:center;width:100%;min-height:48px;padding:0 12px}
+.input-group:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px var(--soft)}
+input[type=number]{scroll-margin:95px 0 105px;appearance:textfield;background:none;border:0;outline:none;font-size:21px;font-weight:600;width:100%;padding:6px 0}
+input::-webkit-inner-spin-button{appearance:none}
+.unit{white-space:nowrap;margin-left:4px}
+input[type=checkbox]{width:20px;height:20px;accent-color:#ffc04b;margin:0}
+.switch-row{padding:12px;border-radius:9px;background:var(--rail);margin:18px 0 0}
+.switch-row label,.switch-row{color:inherit;cursor:pointer;font-size:14px}
+.switch-row label{flex:1}
+#bt_positionsBlock .row{grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr);align-items:end;gap:10px}
+#swap{height:48px}
+#bt_speedField{display:grid;grid-template-columns:1.2fr 1fr;gap:0 14px}
+#bt_speedField label{grid-row:1}
+[hidden]{display:none!important}
+.hint{font-size:12px;margin-top:6px}
+.result-box:not(.primary-result),.status:not(#baton_status),.history{background:var(--field);padding:14px;border-radius:10px;margin:14px 0;overflow-wrap:anywhere}
+.result-box:empty{display:none}
+#tab-baton .distance{display:flex;justify-content:space-between;color:var(--muted);background:none;padding:0 2px 15px;border-bottom:1px solid var(--line);border-radius:0;margin-bottom:0}
+.distance strong{color:var(--text)}
+summary{padding:14px 0;font-weight:600}
+.detail-box{border-top:1px solid var(--line);margin-top:18px}
+.sheet .detail-box{border:none;margin:4px 0 -10px}
+.result-label{font-weight:600;font-size:15px}
+.big-result{font-weight:700;font-size:clamp(50px,6vw,76px);letter-spacing:-.04em;color:var(--accent);line-height:1.25;margin:6px 0 16px}
+#bt_resultUnit{font-size:21px;letter-spacing:0}
+.status{font-weight:600;font-size:13px}
+.ok{color:var(--green)}
+.warn{color:var(--accent)}
+.err{color:var(--red)}
+#baton_status{max-width:75%}
+.plot-title{padding:18px 0 8px;border-top:1px solid var(--line)}
+.plot-title b{color:var(--text);font-size:14px}
+canvas{width:100%;height:180px;display:block}
+.result-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:0;color:var(--muted)}
+.result-grid>div{border-bottom:1px solid var(--line);padding:9px 0;overflow-wrap:anywhere}
+.result-grid>div:nth-child(even){text-align:right;color:var(--text)}
+.actions{margin-top:18px}
+#mq_swap,.calc-btn{background:var(--rail);color:var(--text)}
+.calc-display{font-size:38px;text-align:right;overflow:auto;padding-top:16px}
+.calc-sub{text-align:right;margin-bottom:16px}
+.calc-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.calc-btn{height:54px;font-size:19px;padding:0}
+.calc-btn.op,.calc-btn.convert{background:var(--soft);color:var(--accent)}
+.calc-btn.convert{font-size:13px}
+.calc-btn.eq{background:#ffc04b;color:#201707}
+.clear{color:var(--red)}
 .span-2{grid-column:span 2}
-.history{max-width:340px;margin:16px auto 0}
-.history-item{padding:7px 0;border-bottom:1px dashed var(--border);text-align:right}
-
-.wakelock-btn{
-  background:var(--surface);color:var(--text);border:1px dashed var(--border);
-  padding:8px 12px;border-radius:8px;cursor:pointer;font-size:.8rem;
-  display:none;align-items:center;gap:6px;margin-left:auto
+.restore-toast{display:none}
+.restore-toast.show{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:var(--muted)}
+@media(hover:hover){button:hover,summary:hover{filter:brightness(1.12);text-decoration:underline}}
+@media(max-width:940px){
+  .tabs{position:fixed;bottom:0;left:0;right:0;background:var(--panel);z-index:5;display:grid;grid-template-columns:repeat(5,1fr);padding:5px 4px calc(5px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+  .tab-btn{flex-direction:column;justify-content:center;gap:3px;padding:6px 0;font-size:11px}
+  .header-inner{min-height:58px}
+  .container{padding:18px 0 calc(98px + env(safe-area-inset-bottom))}
+  .sheet,.primary-result{padding:16px}
 }
-.wakelock-btn.active{
-  background:var(--warnbg);color:var(--warn);border:1px solid var(--warn);font-weight:700
+@media(max-width:740px){
+  .layout{display:flex;flex-direction:column;gap:12px}
+  .sheet,.primary-result,.tab-panel:not(#tab-baton){width:100%;padding:15px;border-radius:13px}
+  .primary-result{position:static}
+  .readout{align-items:start}
+  .title{margin-bottom:10px}
+  h1{font-size:20px}
+  .brand{font-size:18px;gap:6px}
+  .brand svg{width:28px}
+  .row,.actions{gap:10px}
+  .input-group{padding:0 9px;min-height:45px}
+  input[type=number]{font-size:18px}
+  .unit{font-size:12px}
+  .toolbar{margin-top:12px}
+  #bt_positionsBlock .row{gap:6px}
+  .switch-row,.detail-box{margin-top:12px}
+  .switch-row label{font-size:13px}
+  .big-result{font-size:46px}
+  .container:has(#tab-baton.active){padding-top:6px}
+  .live{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0}
+  .live a{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--soft);color:var(--accent);padding:9px 14px;border-radius:10px;text-decoration:none;font-weight:600}
+  #quickValue{font-size:23px}
+  .primary-result{scroll-margin-top:75px}
+  .mode-btn{font-size:14px}
+  .restore-toast.show{font-size:11px;gap:0}
 }
-
-@media(min-width:700px){
-  body{padding-bottom:28px}
-  .tabs{
-    position:sticky;inset:auto;top:62px;
-    margin:0 0 20px;padding:8px 0;
-    background:var(--bg);border-top:0;border-bottom:1px solid var(--border);
-    backdrop-filter:none
-  }
-  .tabs .tab-btn{padding:10px 12px;font-size:.88rem}
-}
-
-@media(max-width:560px){
-  body{padding:74px 12px 88px}.tab-panel{padding:16px}.row,.actions,.result-grid{grid-template-columns:1fr}.primary-result .big-result{font-size:2rem}
-}
+@media(min-width:741px){.live{display:none}}
 </style>
 </head>
 <body>
 <header class="app-header">
   <div class="header-inner">
-    <div class="brand">Stage Tools <span class="version">v5.3</span></div>
+    <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 4h20M6 4v7m12-7v7M2 11h20v4H2zM5 19l-1 2m8-2v2m7-2 1 2"/></svg>Stage Tools</div>
+    <nav class="tabs" aria-label="ツール">
+      <button class="tab-btn" data-target="tab-baton"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h18M7 4v11m10-11v11M3 15h18v4H3z"/></svg>バトン</button>
+      <button class="tab-btn" data-target="tab-speed"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg>キュー換算</button>
+      <button class="tab-btn" data-target="tab-simple-speed"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 18a10 10 0 1 1 18 0H3M12 15l5-6M6 12h1m5-6v1"/></svg>速度換算</button>
+      <button class="tab-btn" data-target="tab-convert"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 15 15 2l7 7L9 22zM6 11l3 3m0-6 2 2m1-5 3 3"/></svg>尺換算</button>
+      <button class="tab-btn" data-target="tab-calc"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 2h16v20H4zM8 6h8M8 11h.1m4 0h.1m4 0h.1M8 15h.1m4 0h.1m4 0v3M8 18h4"/></svg>電卓</button>
+    </nav>
+    <div class="controls">
     <button id="wakelock-btn" class="wakelock-btn" title="画面を点灯し続けます">
-      <span id="wl-icon">🌙</span><span id="wl-text">常時点灯 OFF</span>
+      <span id="wl-icon"></span><span id="wl-text">常時点灯</span>
     </button>
+    <button id="theme" aria-label="明暗切替"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0"/></svg></button>
+    </div>
   </div>
 </header>
 <div id="restore-toast" class="restore-toast"><span>前回の入力値を復元しました</span><button id="reset-all" class="subtle-btn">初期値に戻す</button></div>
 <div class="container">
-  <div class="tabs">
-    <button class="tab-btn active" data-target="tab-baton">バトン</button>
-    <button class="tab-btn" data-target="tab-simple-speed">速度%変換</button>
-    <button class="tab-btn" data-target="tab-convert">尺変換</button>
-    <button class="tab-btn" data-target="tab-more">その他</button>
-  </div>
-
   <section id="tab-convert" class="tab-panel">
     <h1>mm ↔ 尺・間</h1>
-    <p class="muted">1尺 = 10000/33 mm、1間 = 6尺</p>
+    <label class="switch-row"><input type="checkbox" class="console-mode">操作卓再現モード</label>
+    <p class="muted scale"></p>
     <label for="cv_mm">ミリメートル</label>
     <div class="input-group"><input id="cv_mm" type="number" inputmode="decimal" min="0"><span class="unit">mm</span></div>
     <div id="cv_mmOut" class="result-box"></div>
@@ -150,21 +197,29 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
   </section>
 
   <section id="tab-baton" class="tab-panel active">
-    <h1>バトン動作計算</h1>
-    <div class="section-label">何を求めますか？</div>
-    <div class="mode-picker" id="bt_modePicker">
-      <button class="mode-btn active" data-mode="time">動作時間</button>
-      <button class="mode-btn" data-mode="speed">基本速度</button>
+    <div class="title"><h1>バトン動作計算</h1>
+      <button class="reset-btn" id="reset-baton"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg>リセット</button>
     </div>
-    <div id="baton_status" class="status ok">入力待ち</div>
-    <div class="section-label">移動区間</div>
-
+    <div class="live"><a href="#bt_results"><span id="quickLabel"></span><span id="quickValue"></span>詳細 ↓</a></div>
+    <div class="layout">
+    <div class="sheet">
+    <div class="mode-picker" id="bt_modePicker">
+      <button class="mode-btn active" data-mode="time">動作時間を求める</button>
+      <button class="mode-btn" data-mode="speed">基本速度を求める</button>
+    </div>
+    <div class="toolbar"><label for="bt_basis" style="margin:0;font-size:15px;color:inherit">移動区間</label>
+        <select id="bt_basis">
+          <option value="positions">現在地・目的地</option>
+          <option value="distance">距離を直接入力</option>
+        </select>
+    </div>
     <div id="bt_positionsBlock">
       <div class="row">
         <div>
           <label for="bt_start">現在地</label>
           <div class="input-group"><input id="bt_start" type="number" step="1"><span class="unit">mm</span></div>
         </div>
+        <button id="swap" aria-label="現在地と目的地を入れ替え"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg></button>
         <div>
           <label for="bt_end">目的地</label>
           <div class="input-group"><input id="bt_end" type="number" step="1"><span class="unit">mm</span></div>
@@ -175,14 +230,23 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
     <div id="bt_distanceBlock" style="display:none">
       <label for="bt_distanceInput">移動距離</label>
       <div class="input-group"><input id="bt_distanceInput" type="number" min="0" max="20000" step="1"><span class="unit">mm</span></div>
-      <div class="hint">通常計算用。2位置・2速度を使う場合は現在地・目的地指定に切り替えてください。</div>
     </div>
 
-    <div class="result-box">
-      計算上の移動距離：<strong><span id="bt_distance">0</span> mm</strong>
+    <div class="result-box distance">
+      移動距離<strong><span id="bt_distance">0</span> mm</strong>
     </div>
-
-    <div class="section-label">動作設定</div>
+      <div id="bt_speedField">
+        <label for="bt_baseSpeed">基本速度</label>
+        <label for="bt_basePercent">速度比率</label>
+        <div class="input-group"><input id="bt_baseSpeed" type="number" min="1" max="1500" step="1"><span class="unit">mm/s</span></div>
+        <div class="input-group">
+          <input id="bt_basePercent" type="number" min="0.1" max="100" step="0.1"><span class="unit">%</span>
+        </div>
+      </div>
+      <div id="bt_timeField">
+        <label for="bt_totalTime">目標動作時間</label>
+        <div class="input-group"><input id="bt_totalTime" type="number" min="0" step="0.1"><span class="unit">秒</span></div>
+      </div>
     <div class="row">
       <div>
         <label for="bt_acc">始動加速</label>
@@ -193,25 +257,9 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
         <div class="input-group"><input id="bt_dec" type="number" min="0" step="0.1"><span class="unit">秒</span></div>
       </div>
     </div>
-
-    <div class="row">
-      <div id="bt_speedField">
-        <label for="bt_baseSpeed">基本速度</label>
-        <div class="input-group"><input id="bt_baseSpeed" type="number" min="1" max="1500" step="1"><span class="unit">mm/s</span></div>
-        <div class="input-group" style="margin-top:6px">
-          <input id="bt_basePercent" type="number" min="0.1" max="100" step="0.1"><span class="unit">%</span>
-        </div>
-        <div class="hint">100% = 1500 mm/s。速度と%は相互変換します。</div>
-      </div>
-      <div id="bt_timeField">
-        <label for="bt_totalTime">総動作時間</label>
-        <div class="input-group"><input id="bt_totalTime" type="number" min="0" step="0.1"><span class="unit">秒</span></div>
-      </div>
-    </div>
-
     <div class="switch-row">
       <input id="bt_use2" type="checkbox">
-      <label for="bt_use2" style="margin:0">途中で速度を変更する（2位置・2速度）</label>
+      <label for="bt_use2" style="margin:0">2位置・2速度を使う</label>
     </div>
 
     <div id="bt_advanced" class="advanced">
@@ -224,7 +272,7 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
           <label for="bt_speed2">2速度</label>
           <div class="input-group"><input id="bt_speed2" type="number" min="1" max="1500" step="1"><span class="unit">mm/s</span></div>
           <div class="input-group" style="margin-top:6px">
-            <input id="bt_speed2Percent" type="number" min="0.1" max="100" step="0.1"><span class="unit">%</span>
+            <input aria-label="2速度の比率" id="bt_speed2Percent" type="number" min="0.1" max="100" step="0.1"><span class="unit">%</span>
           </div>
         </div>
       </div>
@@ -235,33 +283,31 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
     </div>
 
     <details class="detail-box">
-      <summary>詳細設定</summary>
+      <summary>判定モード</summary>
       <div class="detail-content">
         <label for="bt_validationMode">判定モード</label>
         <select id="bt_validationMode">
           <option value="machine">実機想定（成立しない条件はエラー）</option>
           <option value="planning">計画用（警告を出して計算を続行）</option>
         </select>
-        <label for="bt_basis">距離の指定方法</label>
-        <select id="bt_basis">
-          <option value="positions">現在地・目的地から算出</option>
-          <option value="distance">移動距離だけ入力</option>
-        </select>
         <div class="hint">最高1500 mm/s。最低加減速時間は速度÷750を0.1秒単位で切り上げます。</div>
       </div>
     </details>
-
-    <div class="actions" style="grid-template-columns:1fr">
-      <button id="bt_fromSpeed" class="action-btn">動作時間を計算する</button>
-      <button id="bt_fromTime" class="action-btn" style="display:none">基本速度を計算する</button>
     </div>
-
-    <div id="bt_results" class="result-box primary-result">
+    <div id="bt_results" class="primary-result" aria-live="polite">
+      <div class="readout">
       <div id="bt_resultLabel" class="result-label">動作時間</div>
+    <div id="baton_status" class="status ok">入力待ち</div>
+      </div>
       <div class="big-result"><span id="bt_resultTotal">-</span> <span id="bt_resultUnit">秒</span></div>
+      <div id="profile">
+        <div class="plot-title"><b>速度変化（概算）</b>mm/s</div>
+        <canvas id="plot" aria-label="経過時間ごとの速度の概形"></canvas>
+        <div id="summary" class="result-grid"></div>
+      </div>
       <details class="detail-box" style="text-align:left"><summary>計算詳細を見る</summary><div class="detail-content"><div id="bt_resultGrid" class="result-grid"></div></div></details>
     </div>
-    <button class="reset-btn" id="reset-baton">このタブをリセット</button>
+    </div>
   </section>
 
   <section id="tab-simple-speed" class="tab-panel">
@@ -283,12 +329,6 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 
   <section id="tab-speed" class="tab-panel">
     <h1>マニュアル運転 ↔ キュー設定</h1>
-    <p class="muted">
-      実機検証に基づく相互換算。マニュアル運転は速度%に応じて表示加減速時間が変化し、
-      キュー設定とは時間の丸め処理も異なります。
-    </p>
-    <div class="status ok" style="margin-top:8px">実機想定モード：実機で成立しない設定はエラーになります</div>
-
     <label for="mq_direction">変換方向</label>
     <select id="mq_direction">
       <option value="manualToCue">マニュアル運転 → キュー設定</option>
@@ -402,6 +442,8 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 
   <section id="tab-calc" class="tab-panel">
     <h1>電卓</h1>
+    <label class="switch-row"><input type="checkbox" class="console-mode">操作卓再現モード</label>
+    <p class="muted scale"></p>
     <div class="calc-wrapper">
       <div id="c_display" class="calc-display">0</div>
       <div id="c_sub" class="calc-sub">内部計算単位：mm</div>
@@ -441,16 +483,7 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
       <div id="c_history"></div>
     </div>
   </section>
-
-  <section id="tab-more" class="tab-panel">
-    <h1>その他のツール</h1>
-    <div class="quick-links">
-      <button class="quick-link" data-open-target="tab-speed">M ↔ Q <span class="muted">›</span></button>
-      <button class="quick-link" data-open-target="tab-calc">電卓 <span class="muted">›</span></button>
-    </div>
-  </section>
 </div>
-
 <script>
 
 /* 画面消灯防止 */
@@ -509,11 +542,11 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 
 const STORE_PREFIX = 'stageTools_v2_';
 const MM_PER_SHAKU = 10000 / 33;
-const MM_PER_KEN = MM_PER_SHAKU * 6;
-// 電卓はシミュレーターと同じ現場換算値を使用する。
-// 尺変換タブは上の理論値（10000/33）を維持する。
-const CALC_MM_PER_SHAKU = 303;
-const CALC_MM_PER_KEN = CALC_MM_PER_SHAKU * 6;
+document.documentElement.classList.toggle('light',loadValue('theme','dark')==='light');
+document.getElementById('theme').addEventListener('click',()=>{
+  const light=document.documentElement.classList.toggle('light');
+  saveValue('theme',light?'light':'dark');
+});
 const MAX_SPEED = 1500;
 const MAX_ACCEL = 750; // mm/s²相当。実機確認済み
 
@@ -537,7 +570,7 @@ function openTab(target,navButton=null){
   if(panel) panel.classList.add('active');
   const nav=navButton||document.querySelector(`.tab-btn[data-target="${target}"]`);
   if(nav) nav.classList.add('active');
-  else document.querySelector('.tab-btn[data-target="tab-more"]')?.classList.add('active');
+  window.scrollTo(0,0);
   saveValue('activeTab',target);
 }
 
@@ -546,11 +579,10 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
     openTab(btn.dataset.target,btn);
   });
 });
-document.querySelectorAll('[data-open-target]').forEach(btn=>btn.addEventListener('click',()=>openTab(btn.dataset.openTarget)));
 {
   const saved = loadValue('activeTab','tab-baton');
   const btn = document.querySelector(`.tab-btn[data-target="${saved}"]`);
-  if(btn) btn.click(); else openTab(saved);
+  if(btn) btn.click(); else openTab('tab-baton');
 }
 
 /* 前回値の復元を明示し、必要なら全入力を初期化 */
@@ -562,70 +594,74 @@ document.querySelectorAll('[data-open-target]').forEach(btn=>btn.addEventListene
     window.setTimeout(()=>toast.classList.remove('show'),6500);
   }
   document.getElementById('reset-all').addEventListener('click',()=>{
+    if(!confirm('全ツールの保存値と電卓履歴を初期化しますか？'))return;
     Object.keys(localStorage).filter(k=>k.startsWith(STORE_PREFIX)).forEach(k=>localStorage.removeItem(k));
     location.reload();
   });
 })();
 
-/* 尺変換 */
+let consoleMode=loadValue('consoleMode','false')==='true';
+function scale(){return consoleMode?303:MM_PER_SHAKU;}
+function toMillimeters(shaku){
+  const value=shaku*scale();
+  return consoleMode?Math.round(value):value;
+}
 (()=>{
-  const mm=document.getElementById('cv_mm'), sh=document.getElementById('cv_shaku');
-  const ken=document.getElementById('cv_ken'), ks=document.getElementById('cv_kenShaku');
-  const out1=document.getElementById('cv_mmOut'), out2=document.getElementById('cv_jpOut');
-  let lock=false;
-
-  [mm,sh,ken,ks].forEach(el=>{
-    el.value = loadValue(el.id,'');
-    el.addEventListener('input',()=>saveValue(el.id,el.value));
-  });
-
-  function parts(totalShaku){
-    const totalBu=Math.round(Math.max(0,totalShaku)*100);
-    const s=Math.floor(totalBu/100), sun=Math.floor((totalBu%100)/10), bu=totalBu%10;
-    const k=Math.floor(s/6);
-    return {s,sun,bu,k,ks:s%6};
-  }
-  function render(vmm){
-    const p=parts(vmm/MM_PER_SHAKU);
-    out1.textContent=`約 ${p.s}尺 ${p.sun}寸 ${p.bu}分 / ${p.k}間 ${p.ks}尺 ${p.sun}寸 ${p.bu}分`;
-    out2.textContent=`${fmt(vmm,2)} mm`;
-  }
-  function fromMM(){
-    if(lock) return; lock=true;
-    const v=Number(mm.value);
-    if(Number.isFinite(v)&&v>=0){
-      const total=v/MM_PER_SHAKU, k=Math.floor(total/6);
-      sh.value=fmt(total,6); ken.value=k; ks.value=fmt(total-k*6,6); render(v);
+  const fields=['cv_mm','cv_shaku','cv_ken','cv_kenShaku'].map(id=>document.getElementById(id));
+  const [mm,sh,ken,ks]=fields;
+  const out1=document.getElementById('cv_mmOut'),out2=document.getElementById('cv_jpOut');
+  fields.forEach(field=>field.value=loadValue(field.id,''));
+  let source=loadValue('cv_source',mm.value?'cv_mm':sh.value?'cv_shaku':'cv_ken');
+  function update(){
+    const fromMM=source===mm.id, fromShaku=source===sh.id;
+    const inputs=fromMM?[mm]:fromShaku?[sh]:[ken,ks];
+    const empty=inputs.every(field=>field.value==='');
+    if(empty || inputs.some(field=>field.value<0) || (inputs.includes(ken)&&!Number.isInteger(Number(ken.value)))){
+      fields.filter(field=>!inputs.includes(field)).forEach(field=>field.value='');
+      out1.textContent=empty?'':'正の寸法を入力してください。間は整数で指定します。';
+      out2.textContent='';
+    }else{
+      const total=fromMM?mm.valueAsNumber/scale():fromShaku?sh.valueAsNumber:Number(ken.value)*6+Number(ks.value);
+      const value=fromMM?mm.valueAsNumber:toMillimeters(total);
+      if(!fromMM)mm.value=fmt(value,3);
+      if(!fromShaku)sh.value=fmt(total,6);
+      if(fromMM||fromShaku){
+        ken.value=Math.floor(total/6);
+        ks.value=fmt(total%6,6);
+      }
+      const bu=Math.round(total*100);
+      const whole=Math.floor(bu/100);
+      out1.textContent=`約 ${Math.floor(whole/6)}間 ${whole%6}尺 ${Math.floor(bu%100/10)}寸 ${bu%10}分`;
+      out2.textContent=fmt(value,3)+' mm';
     }
-    lock=false;
+    fields.forEach(field=>saveValue(field.id,field.value));
+    saveValue('cv_source',source);
   }
-  function fromShaku(){
-    if(lock) return; lock=true;
-    const s=Number(sh.value);
-    if(Number.isFinite(s)&&s>=0){
-      const v=s*MM_PER_SHAKU,k=Math.floor(s/6);
-      mm.value=fmt(v,3);ken.value=k;ks.value=fmt(s-k*6,6);render(v);
-    }
-    lock=false;
+  function updateScale(){
+    document.querySelectorAll('.console-mode').forEach(box=>box.checked=consoleMode);
+    document.querySelectorAll('.scale').forEach(label=>{
+      label.textContent=consoleMode?'1尺 = 303 mm ・ mm換算は整数に四捨五入':'1尺 = 10,000/33 mm ・ 1間 = 6尺';
+    });
   }
-  function fromKen(){
-    if(lock) return; lock=true;
-    const k=Math.max(0,parseInt(ken.value||0,10)||0), s=Math.max(0,Number(ks.value)||0);
-    const total=k*6+s,v=total*MM_PER_SHAKU;
-    mm.value=fmt(v,3);sh.value=fmt(total,6);render(v);
-    lock=false;
-  }
-  mm.addEventListener('input',fromMM); sh.addEventListener('input',fromShaku);
-  ken.addEventListener('input',fromKen); ks.addEventListener('input',fromKen);
-  if(mm.value!=='') fromMM(); else if(sh.value!=='') fromShaku(); else {out1.textContent='';out2.textContent='';}
-
+  fields.forEach(field=>field.addEventListener('input',()=>{
+    source=field.id;
+    update();
+  }));
+  document.querySelectorAll('.console-mode').forEach(box=>box.addEventListener('change',()=>{
+    consoleMode=box.checked;
+    saveValue('consoleMode',consoleMode);
+    updateScale();
+    update();
+    document.getElementById('c_sub').textContent='内部計算単位：mm';
+  }));
   document.getElementById('reset-convert').addEventListener('click',()=>{
-    clearIds(['cv_mm','cv_shaku','cv_ken','cv_kenShaku']);
-    [mm,sh,ken,ks].forEach(el=>el.value=''); out1.textContent='';out2.textContent='';
+    fields.forEach(field=>field.value='');
+    update();
   });
+  updateScale();
+  if(fields.some(field=>field.value))update();
 })();
 
-/* バトン */
 (()=>{
   const ids=['bt_start','bt_end','bt_distanceInput','bt_acc','bt_dec','bt_baseSpeed','bt_basePercent','bt_totalTime','bt_pos2','bt_speed2','bt_speed2Percent','bt_basis','bt_validationMode'];
   const defaults={
@@ -659,10 +695,6 @@ document.querySelectorAll('[data-open-target]').forEach(btn=>btn.addEventListene
   function setCalculationMode(mode){
     const fromTime=mode==='speed';
     document.querySelectorAll('#bt_modePicker .mode-btn').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
-    document.getElementById('bt_fromSpeed').style.display=fromTime?'none':'block';
-    document.getElementById('bt_fromTime').style.display=fromTime?'block':'none';
-    document.getElementById('bt_speedField').style.opacity=fromTime?'.72':'1';
-    document.getElementById('bt_timeField').style.opacity=fromTime?'1':'.72';
     resultLabel.textContent=fromTime?'基本速度':'動作時間';
     resultUnit.textContent=fromTime?'mm/s':'秒';
     resultTotal.textContent='-';
@@ -671,7 +703,7 @@ document.querySelectorAll('[data-open-target]').forEach(btn=>btn.addEventListene
   }
   document.querySelectorAll('#bt_modePicker .mode-btn').forEach(b=>b.addEventListener('click',()=>setCalculationMode(b.dataset.mode)));
 
-  function val(id){return Number(document.getElementById(id).value);}
+  function val(id){return document.getElementById(id).valueAsNumber;}
   function pctFromSpeed(v){ return Math.round((v/MAX_SPEED*100)*10)/10; }
   function speedFromPct(p){ return Math.round(MAX_SPEED*p/100); }
 
@@ -991,7 +1023,7 @@ document.querySelectorAll('[data-open-target]').forEach(btn=>btn.addEventListene
     transEl.textContent=(Number.isFinite(v1)&&Number.isFinite(v2))?fmt(transitionDisplayTime(v1,v2),1):'-';
   }
 
-  document.getElementById('bt_fromSpeed').addEventListener('click',()=>{
+  function calculateTime(){
     const v1=val('bt_baseSpeed');
     const r=calculateWithSpeed(v1);
     renderResult(r);
@@ -1000,9 +1032,8 @@ document.querySelectorAll('[data-open-target]').forEach(btn=>btn.addEventListene
       els.bt_totalTime.value=round1(r.total).toFixed(1);
       saveValue('bt_totalTime',els.bt_totalTime.value);
     }
-  });
-
-  document.getElementById('bt_fromTime').addEventListener('click',()=>{
+  }
+  function calculateSpeed(){
     const target=val('bt_totalTime');
     if(!Number.isFinite(target)||target<=0){
       renderResult({ok:false,msg:'目標時間を入力してください'});return;
@@ -1026,6 +1057,7 @@ document.querySelectorAll('[data-open-target]').forEach(btn=>btn.addEventListene
     syncBaseFromSpeed();
     saveValue('bt_baseSpeed',best.speed);
     const rr=best.r;
+    panel.dataset.actualTime=best.shown.toFixed(1);
     const shownDelta=best.shown-requestedShown;
     rr.rows.push(['表示上の目標時間との差',`${shownDelta>=0?'+':''}${fmt(shownDelta,1)} 秒`]);
     renderResult(rr);
@@ -1039,9 +1071,9 @@ document.querySelectorAll('[data-open-target]').forEach(btn=>btn.addEventListene
     resultUnit.textContent='mm/s';
     resultTotal.textContent=String(best.speed);
     updateStatic();
-  });
-
+  }
   document.getElementById('reset-baton').addEventListener('click',()=>{
+    setCalculationMode('time');
     clearIds([...ids,'bt_use2']);
     ids.forEach(id=>els[id].value=defaults[id]);
     use2.checked=false;
@@ -1051,10 +1083,135 @@ document.querySelectorAll('[data-open-target]').forEach(btn=>btn.addEventListene
     updateBasisUI(); syncBaseFromSpeed(); sync2FromSpeed(); updateStatic();
   });
 
+  if(use2.checked)els.bt_basis.value='positions';
   syncBaseFromSpeed();
   setCalculationMode(loadValue('bt_calculationMode','time'));
   updateBasisUI();
   updateStatic();
+  const panel=document.getElementById('tab-baton');
+  const canvas=document.getElementById('plot');
+  let points=[];
+  function drawPlot(){
+    const width=canvas.clientWidth, height=canvas.clientHeight;
+    if(!width || !points.length) return;
+    const ratio=window.devicePixelRatio||1;
+    canvas.width=width*ratio;
+    canvas.height=height*ratio;
+    const ctx=canvas.getContext('2d');
+    ctx.scale(ratio,ratio);
+    const style=getComputedStyle(canvas);
+    const accent=style.getPropertyValue('--accent');
+    const peak=Math.max(...points.map(p=>p[1]));
+    const duration=points.at(-1)[0];
+    const x=t=>42+(width-78)*t/duration;
+    const y=v=>height-32-(height-51)*v/peak;
+    ctx.font='12px system-ui';
+    ctx.fillStyle=style.getPropertyValue('--muted');
+    ctx.strokeStyle=style.getPropertyValue('--line');
+    ctx.setLineDash([3,4]);
+    ctx.beginPath();
+    for(let i=0;i<=4;i++){
+      const t=duration*i/4;
+      ctx.moveTo(x(t),y(0));ctx.lineTo(x(t),y(peak));
+      ctx.textAlign='center';
+      if(width>340 || i%2===0)ctx.fillText(fmt(t,1)+(i===4?' 秒':''),x(t),height-9);
+      const v=peak*i/4;
+      ctx.moveTo(x(0),y(v));ctx.lineTo(x(duration),y(v));
+      ctx.textAlign='right';
+      if(i%2===0)ctx.fillText(fmt(v,1),34,y(v)+4);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    for(const [t,v] of points)ctx.lineTo(x(t),y(v));
+    const fill=ctx.createLinearGradient(0,0,0,height);
+    fill.addColorStop(0,'rgba(255,184,49,.32)');
+    fill.addColorStop(1,'rgba(255,184,49,0)');
+    ctx.fillStyle=fill;
+    ctx.fill();
+    ctx.strokeStyle=accent;
+    ctx.lineWidth=2.5;
+    ctx.stroke();
+    ctx.fillStyle=accent;
+    for(const [t,v] of points){
+      ctx.beginPath();ctx.arc(x(t),y(v),3.6,0,Math.PI*2);ctx.fill();
+    }
+  }
+
+  function refresh(){
+    const inverse=panel.querySelector('.mode-btn.active').dataset.mode==='speed';
+    document.getElementById('bt_speedField').hidden=inverse;
+    document.getElementById('bt_timeField').hidden=!inverse;
+    els.bt_basis.disabled=use2.checked;
+    els.bt_validationMode.disabled=inverse;
+    els.bt_validationMode.value=inverse?'machine':loadValue('bt_validationMode','machine');
+    panel.querySelector('.sheet summary').textContent=inverse||isMachineMode()?'判定モード · 実機想定':'判定モード · 計画用';
+    updateStatic();
+    const required=['bt_acc','bt_dec'];
+    if(els.bt_basis.value==='positions')required.push('bt_start','bt_end');
+    else required.push('bt_distanceInput');
+    if(use2.checked)required.push('bt_pos2','bt_speed2','bt_speed2Percent');
+    if(inverse)required.push('bt_totalTime');
+    else required.push('bt_baseSpeed','bt_basePercent');
+    const missing=required.some(id=>els[id].value==='');
+    if(missing){
+      renderResult({ok:false,msg:'未入力の項目があります'});
+    }else if(inverse){
+      calculateSpeed();
+    }else if(val('bt_baseSpeed')<=0 || (use2.checked && val('bt_speed2')<=0)){
+      renderResult({ok:false,msg:'速度は正の値で入力してください'});
+    }else{
+      calculateTime();
+    }
+    const valid=resultTotal.textContent!=='-';
+    document.getElementById('quickLabel').textContent=resultLabel.textContent;
+    document.getElementById('quickValue').textContent=valid?
+      (status.classList.contains('warn')?'⚠ ':'')+resultTotal.textContent+' '+resultUnit.textContent:'入力を確認';
+    const showProfile=valid && (inverse||!status.classList.contains('warn'));
+    document.getElementById('profile').hidden=!showProfile;
+    panel.querySelector('#bt_results details').hidden=!valid;
+    if(!showProfile){ points=[];return; }
+    const v=val('bt_baseSpeed'), acc=val('bt_acc'), dec=val('bt_dec');
+    const distance=getDistance();
+    let cruiseEnd=distance/v+(acc-dec)/2;
+    points=[[0,0],[acc,v]];
+    let lastSpeed=v;
+    if(use2.checked){
+      lastSpeed=val('bt_speed2');
+      const first=Math.abs(val('bt_pos2')-val('bt_start'));
+      const at=first/v+acc/2;
+      const transition=Math.abs(v-lastSpeed)/1000;
+      points.push([at,v],[at+transition,lastSpeed]);
+      const changeDistance=(v+lastSpeed)*transition/2;
+      cruiseEnd=at+transition+(distance-first-changeDistance)/lastSpeed-dec/2;
+    }
+    points.push([cruiseEnd,lastSpeed],[cruiseEnd+dec,0]);
+    const rows=[
+      ['移動距離',distance.toLocaleString('ja-JP')+' mm'],
+      inverse?['動作時間',panel.dataset.actualTime+' 秒']:['基本速度',v+' mm/s'],
+      ['始動加速 / 停止減速',acc.toFixed(1)+' 秒 / '+dec.toFixed(1)+' 秒']
+    ];
+    document.getElementById('summary').innerHTML=rows.map(([key,value])=>`<div>${key}</div><div><strong>${value}</strong></div>`).join('');
+    drawPlot();
+  }
+  document.getElementById('swap').addEventListener('click',()=>{
+    const a=els.bt_start,b=els.bt_end;
+    [a.value,b.value]=[b.value,a.value];
+    saveValue(a.id,a.value);
+    saveValue(b.id,b.value);
+    refresh();
+  });
+  panel.addEventListener('input',event=>{
+    if(event.target.type==='number') refresh();
+  });
+  panel.addEventListener('change',refresh);
+  panel.addEventListener('click',event=>{
+    if(event.target.closest('.mode-btn,#reset-baton'))refresh();
+  });
+  new ResizeObserver(drawPlot).observe(canvas);
+  document.getElementById('theme').addEventListener('click',drawPlot);
+  document.querySelector('[data-target="tab-baton"]').addEventListener('click',refresh);
+  if(panel.classList.contains('active'))refresh();
 })();
 
 /* 単純な速度% ↔ mm/s */
@@ -1134,6 +1291,9 @@ document.querySelectorAll('[data-open-target]').forEach(btn=>btn.addEventListene
     const ev=el[id].tagName==='SELECT'?'change':'input';
     el[id].addEventListener(ev,()=>{
       saveValue(id,el[id].value);
+      resultGrid.innerHTML='';
+      resultTitle.textContent='換算結果';
+      setStatus('ok','入力待ち');
       if(id==='mq_manualPercent') syncManualFromPercent();
       if(id==='mq_manualSpeed') syncManualFromSpeed();
       updateUI();
@@ -1238,6 +1398,8 @@ const status=document.getElementById('mq_status');
   }
 
   function validateMQDistance(){
+    const positions=el.mq_basis.value==='positions';
+    if(positions && (el.mq_start.value==='' || el.mq_end.value===''))return '2地点の数値を入力してください';
     const D=getMQDistance();
     if(!Number.isFinite(D) || D<=0) return '移動距離を確認してください';
     if(D>20000) return '移動距離は実機範囲（最大20000 mm）を超えています';
@@ -1515,12 +1677,12 @@ const status=document.getElementById('mq_status');
   }
   function convert(mult,label){
     const v=Number(displayValue); if(!Number.isFinite(v))return;
-    const r=v*mult; addHist(`${v}${label} → ${fmt(r,6)} mm`);
+    const r=toMillimeters(v*mult); addHist(`${v}${label} → ${fmt(r,6)} mm`);
     displayValue=fmt(r,10);waiting=false;update();sub.textContent=`${label}をmmへ変換しました`;
   }
   function showShaku(){
     const mm=Number(displayValue);if(!Number.isFinite(mm))return;
-    const total=mm/CALC_MM_PER_SHAKU,totalBu=Math.round(Math.max(0,total)*100);
+    const total=mm/scale(),totalBu=Math.round(Math.max(0,total)*100);
     const s=Math.floor(totalBu/100),sun=Math.floor((totalBu%100)/10),bu=totalBu%10,k=Math.floor(s/6);
     sub.textContent=`≈ ${s}尺 ${sun}寸 ${bu}分 / ${k}間 ${s%6}尺 ${sun}寸 ${bu}分`;
   }
@@ -1529,8 +1691,8 @@ const status=document.getElementById('mq_status');
     const b=e.target.closest('button');if(!b)return;
     const a=b.dataset.action,v=b.dataset.value;
     if(a==='digit')digit(v);else if(a==='decimal')decimal();else if(a==='operator')operator(v);
-    else if(a==='equal')equal();else if(a==='clear')clear();else if(a==='shaku')convert(CALC_MM_PER_SHAKU,'尺');
-    else if(a==='ken')convert(CALC_MM_PER_KEN,'間');else if(a==='showShaku')showShaku();
+    else if(a==='equal')equal();else if(a==='clear')clear();else if(a==='shaku')convert(1,'尺');
+    else if(a==='ken')convert(6,'間');else if(a==='showShaku')showShaku();
     b.blur();
   });
   document.getElementById('c_history_clear').addEventListener('click',()=>{hist=[];localStorage.removeItem(STORE_PREFIX+'calcHistory');renderHist();});
@@ -1545,7 +1707,7 @@ const status=document.getElementById('mq_status');
 </script>
 
 <script>
-if ('serviceWorker' in navigator) {
+if (location.protocol!=='file:' && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(err => {
       console.error('Service Worker registration failed:', err);

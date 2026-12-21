@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#191c21">
 <title>Stage Tools</title>
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./icon-192.png?v=2" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 
 <style>
 :root{
@@ -542,9 +542,14 @@ canvas{width:100%;height:180px;display:block}
 
 const STORE_PREFIX = 'stageTools_v2_';
 const MM_PER_SHAKU = 10000 / 33;
-document.documentElement.classList.toggle('light',loadValue('theme','dark')==='light');
+function setTheme(light){
+  document.documentElement.classList.toggle('light',light);
+  document.querySelector('meta[name="theme-color"]').content=light?'#ffffff':'#191c21';
+}
+setTheme(loadValue('theme','dark')==='light');
 document.getElementById('theme').addEventListener('click',()=>{
-  const light=document.documentElement.classList.toggle('light');
+  const light=!document.documentElement.classList.contains('light');
+  setTheme(light);
   saveValue('theme',light?'light':'dark');
 });
 const MAX_SPEED = 1500;
@@ -1713,7 +1718,7 @@ const status=document.getElementById('mq_status');
 <script>
 if (location.protocol!=='file:' && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(err => {
+    navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'}).catch(err => {
       console.error('Service Worker registration failed:', err);
     });
   });

@@ -103,6 +103,9 @@ canvas{width:100%;height:180px;display:block}
 .result-grid>div:nth-child(even){text-align:right;color:var(--text)}
 .actions{margin-top:18px}
 #mq_swap,.calc-btn{background:var(--rail);color:var(--text)}
+#c_history_copy{width:100%;margin-top:12px;background:var(--soft);color:var(--accent)}
+#c_history_copy:disabled{cursor:default;opacity:.5}
+#c_copy_status:not(:empty){margin-top:8px;text-align:center;color:var(--muted);font-size:13px}
 .calc-display{font-size:38px;text-align:right;overflow:auto;padding-top:16px}
 .calc-sub{text-align:right;margin-bottom:16px}
 .calc-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -481,6 +484,8 @@ canvas{width:100%;height:180px;display:block}
         <button id="c_history_clear" class="subtle-btn" style="padding:6px 10px">消去</button>
       </div>
       <div id="c_history"></div>
+      <button type="button" id="c_history_copy" disabled>履歴をコピー</button>
+      <div id="c_copy_status" role="status"></div>
     </div>
   </section>
 </div>
@@ -1657,7 +1662,30 @@ const status=document.getElementById('mq_status');
   const display=document.getElementById('c_display'),sub=document.getElementById('c_sub'),history=document.getElementById('c_history');
   let hist=[];
   try{hist=JSON.parse(localStorage.getItem(STORE_PREFIX+'calcHistory'))||[];}catch{hist=[];}
-  function renderHist(){history.innerHTML=hist.map(x=>`<div class="history-item">${x}</div>`).join('');}
+  const copyButton=document.getElementById('c_history_copy');
+  const copyStatus=document.getElementById('c_copy_status');
+  function renderHist(){
+    history.replaceChildren(...hist.map(entry=>{
+      const row=document.createElement('div');
+      row.className='history-item';
+      row.textContent=entry;
+      return row;
+    }));
+    copyButton.disabled=!hist.length;
+    copyStatus.textContent='';
+  }
+  copyButton.addEventListener('click',async()=>{
+    if(!hist.length)return;
+    const lines=hist.join('\n');
+    try{
+      await navigator.clipboard.writeText(lines);
+      if(lines===hist.join('\n'))copyStatus.textContent=hist.length+'件の履歴をコピーしました';
+    }catch{
+      if(lines!==hist.join('\n'))return;
+      window.getSelection()?.selectAllChildren(history);
+      copyStatus.textContent='自動コピーできませんでした。選択した履歴を手動でコピーしてください。';
+    }
+  });
   function saveHist(){localStorage.setItem(STORE_PREFIX+'calcHistory',JSON.stringify(hist.slice(0,30)));}
   function addHist(t){hist.unshift(t);hist=hist.slice(0,30);saveHist();renderHist();}
   function update(){display.textContent=displayValue;}
@@ -1707,6 +1735,7 @@ const status=document.getElementById('mq_status');
   document.getElementById('c_history_clear').addEventListener('click',()=>{hist=[];localStorage.removeItem(STORE_PREFIX+'calcHistory');renderHist();});
   document.addEventListener('keydown',e=>{
     if(!document.getElementById('tab-calc').classList.contains('active'))return;
+    if(e.target===copyButton && e.key==='Enter')return;
     if(/\d/.test(e.key))digit(e.key);else if(['+','-','*','/'].includes(e.key))operator(e.key);
     else if(e.key==='.' )decimal();else if(e.key==='Enter'||e.key==='='){e.preventDefault();equal();}
     else if(['Escape','Delete','Backspace'].includes(e.key))clear();
